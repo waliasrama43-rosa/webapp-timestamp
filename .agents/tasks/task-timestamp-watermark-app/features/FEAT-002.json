@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "fix",
   "description": "Address 5 review issues: unbounded memory in batch export, SW caching all GETs, silent date fallback, no template validation on import, GPS input inconsistency.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Fix 1: Null out intermediate data URLs between batch export iterations and revoke object URLs immediately after click",
     "Fix 2: Restrict dynamic caching in SW fetch handler to same-origin URLs only",
@@ -21,5 +21,5 @@
     "Run: node --check /projects/sandbox/webapp-timestamp/js/app.js /projects/sandbox/webapp-timestamp/js/canvas.js /projects/sandbox/webapp-timestamp/js/exif.js /projects/sandbox/webapp-timestamp/js/template.js /projects/sandbox/webapp-timestamp/js/utils.js /projects/sandbox/webapp-timestamp/sw.js"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All 5 fixes implemented successfully. JS syntax check passes for all files including sw.js. Memory fix nulls out intermediate data URLs and revokes object URLs immediately. SW fix uses origin comparison via new URL(). Date fallback uses a separate exifDateObj for EXIF while showing 'Tanggal tidak diketahui' in the watermark. Template validation checks typeof and Array.isArray. GPS validation adds/removes input-error CSS class and only passes gpsText to the watermark when parseGPSCoords succeeds."
 }
