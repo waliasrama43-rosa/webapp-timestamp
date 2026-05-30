@@ -56,9 +56,10 @@ self.addEventListener("fetch", function(event) {
                 return response;
             }
             return fetch(event.request).then(function(networkResponse) {
-                // Cache successful GET requests
+                // Cache successful GET requests for same-origin only
                 if (networkResponse && networkResponse.status === 200 &&
-                    event.request.method === "GET") {
+                    event.request.method === "GET" &&
+                    new URL(event.request.url).origin === self.location.origin) {
                     var responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then(function(cache) {
                         cache.put(event.request, responseClone);

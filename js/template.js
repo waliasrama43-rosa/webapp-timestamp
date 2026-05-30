@@ -87,14 +87,26 @@ function exportTemplates() {
 /**
  * Import templates from a JSON string
  * Merges with existing templates (overwrites duplicates)
+ * Validates each entry has expected structure (object with settings property)
  */
 function importTemplates(jsonString) {
     try {
         var imported = JSON.parse(jsonString);
+        if (typeof imported !== "object" || imported === null || Array.isArray(imported)) {
+            return false;
+        }
         var store = _getTemplatesStore();
         for (var key in imported) {
             if (imported.hasOwnProperty(key)) {
-                store[key] = imported[key];
+                var entry = imported[key];
+                // Validate: entry must be an object with a settings property that is also an object
+                if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+                    continue;
+                }
+                if (typeof entry.settings !== "object" || entry.settings === null || Array.isArray(entry.settings)) {
+                    continue;
+                }
+                store[key] = entry;
             }
         }
         _setTemplatesStore(store);

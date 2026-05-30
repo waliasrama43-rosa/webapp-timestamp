@@ -225,10 +225,27 @@ function updatePreview() {
     var s = Object.assign({}, appState.settings);
 
     // Generate text content
-    var dateObj = item.parsed && item.parsed.date ? item.parsed.date : new Date();
-    s.dateText = formatDate(dateObj, s.dateFormat);
-    s.timeText = formatTime(dateObj);
+    var dateObj = item.parsed && item.parsed.date ? item.parsed.date : null;
+    if (dateObj) {
+        s.dateText = formatDate(dateObj, s.dateFormat);
+        s.timeText = formatTime(dateObj);
+    } else {
+        s.dateText = "Tanggal tidak diketahui";
+        s.timeText = "";
+    }
     s.logoImage = appState.logoImage;
+
+    // Only include GPS text in watermark if coords parse successfully
+    var gpsInput = s.gpsCoords;
+    var parsedGPS = parseGPSCoords(gpsInput);
+    s.gpsText = parsedGPS ? gpsInput : "";
+
+    // Validate GPS field: highlight red if non-empty but invalid
+    if (gpsInput && gpsInput.trim() && !parsedGPS) {
+        els.gpsCoords.classList.add("input-error");
+    } else {
+        els.gpsCoords.classList.remove("input-error");
+    }
 
     renderPreview(canvas, item.img, s);
 }
@@ -254,6 +271,15 @@ function collectSettings() {
     s.jobTitle = els.jobTitle.value;
     s.surveyorName = els.surveyorName.value;
     s.filenamePattern = els.filenamePattern.value || "{original}_watermarked";
+
+    // Validate GPS input: highlight field if non-empty but invalid
+    var gpsVal = s.gpsCoords;
+    if (gpsVal && gpsVal.trim() && !parseGPSCoords(gpsVal)) {
+        els.gpsCoords.classList.add("input-error");
+    } else {
+        els.gpsCoords.classList.remove("input-error");
+    }
+
     return s;
 }
 
@@ -269,6 +295,7 @@ function batchExport() {
     els.btnExport.disabled = true;
     var total = appState.files.length;
     var processed = 0;
+    var warnedDateUnknown = false;
 
     function processNext(index) {
         if (index >= total) {
@@ -280,26 +307,41 @@ function batchExport() {
 
         var item = appState.files[index];
         var s = Object.assign({}, appState.settings);
-        var dateObj = item.parsed && item.parsed.date ? item.parsed.date : new Date();
-        s.dateText = formatDate(dateObj, s.dateFormat);
-        s.timeText = formatTime(dateObj);
-        s.gpsText = s.gpsCoords;
+        var dateObj = item.parsed && item.parsed.date ? item.parsed.date : null;
+        if (dateObj) {
+            s.dateText = formatDate(dateObj, s.dateFormat);
+            s.timeText = formatTime(dateObj);
+        } else {
+            s.dateText = "Tanggal tidak diketahui";
+            s.timeText = "";
+            if (!warnedDateUnknown) {
+                warnedDateUnknown = true;
+                showToast("Peringatan: beberapa file tidak memiliki tanggal yang dapat dikenali");
+            }
+        }
+        // EXIF still needs a valid date object
+        var exifDateObj = dateObj || new Date();
+        // Only include GPS text in watermark if coords parse successfully
+        var parsedGPS = parseGPSCoords(s.gpsCoords);
+        s.gpsText = parsedGPS ? s.gpsCoords : "";
         s.logoImage = appState.logoImage;
 
         // Render watermark
         var watermarkedDataURL = renderFull(item.img, s);
 
         // Write EXIF
-        var gpsCoords = parseGPSCoords(s.gpsCoords);
         var exifData = {
-            dateTime: dateObj,
-            latitude: gpsCoords ? gpsCoords.lat : null,
-            longitude: gpsCoords ? gpsCoords.lng : null,
+            dateTime: exifDateObj,
+            latitude: parsedGPS ? parsedGPS.lat : null,
+            longitude: parsedGPS ? parsedGPS.lng : null,
             title: s.jobTitle,
             location: s.locationName,
             surveyor: s.surveyorName
         };
         var finalDataURL = writeExif(watermarkedDataURL, exifData);
+
+        // Null out intermediate data URL to allow GC
+        watermarkedDataURL = null;
 
         // Generate filename
         var originalName = item.file.name.replace(/\.[^.]+$/, "");
@@ -315,6 +357,9 @@ function batchExport() {
 
         // Download
         downloadFile(finalDataURL, filename);
+
+        // Null out final data URL to allow GC
+        finalDataURL = null;
 
         // Update progress
         processed++;
@@ -351,7 +396,7 @@ function downloadFile(dataURL, filename) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    URL.revokeObjectURL(url);
 }
 
 // ---- GPS Auto-detect ----

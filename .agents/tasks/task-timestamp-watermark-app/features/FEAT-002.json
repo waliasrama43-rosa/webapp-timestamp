@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-002",
+  "type": "fix",
+  "description": "Address 5 review issues: unbounded memory in batch export, SW caching all GETs, silent date fallback, no template validation on import, GPS input inconsistency.",
+  "status": "in_progress",
+  "steps": [
+    "Fix 1: Null out intermediate data URLs between batch export iterations and revoke object URLs immediately after click",
+    "Fix 2: Restrict dynamic caching in SW fetch handler to same-origin URLs only",
+    "Fix 3: Show 'Tanggal tidak diketahui' when filename parsing fails instead of using new Date() for display; show warning toast first time",
+    "Fix 4: Add validation in importTemplates to check each entry has expected structure (object with settings property that is also an object)",
+    "Fix 5: When parseGPSCoords returns null for non-empty input, highlight field in red; only render GPS text if coords parse successfully"
+  ],
+  "acceptance_criteria": [
+    "Batch export nulls out intermediate data URLs and revokes object URLs immediately after download click",
+    "Service worker only dynamically caches same-origin GET requests",
+    "Watermark shows 'Tanggal tidak diketahui' when date parsing fails; warning toast shown once",
+    "importTemplates validates each entry has object shape with settings property",
+    "GPS field shows red border on invalid non-empty input; GPS text only rendered when parseGPSCoords succeeds"
+  ],
+  "verification": [
+    "Run: node --check /projects/sandbox/webapp-timestamp/js/app.js /projects/sandbox/webapp-timestamp/js/canvas.js /projects/sandbox/webapp-timestamp/js/exif.js /projects/sandbox/webapp-timestamp/js/template.js /projects/sandbox/webapp-timestamp/js/utils.js /projects/sandbox/webapp-timestamp/sw.js"
+  ],
+  "blocked_reason": null,
+  "findings": null
+}
