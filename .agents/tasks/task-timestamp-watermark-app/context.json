@@ -1,0 +1,29 @@
+{
+  "project_type": "Pure client-side web app (HTML/CSS/JS) - Timestamp Watermark tool for survey teams",
+  "language": "JavaScript (vanilla, no frameworks)",
+  "build_system": "None - pure static files, no build tools needed",
+  "test_framework": "Manual browser testing - no automated test framework (static site)",
+  "build_command": "N/A - static files only. Validate with: node --check js/*.js",
+  "test_command": "node --check js/app.js js/canvas.js js/exif.js js/template.js js/utils.js",
+  "verification_instructions": "1. Run node --check on all JS files to validate syntax. 2. Verify all files exist per the file structure. 3. Open index.html in browser to test functionality.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed - pure static files served from filesystem or any HTTP server",
+  "environment_constraints": "OPEN_INTERNET - full network access available. However, the app itself must work offline (PWA). All dependencies must be bundled inline (no CDN at runtime).",
+  "contribution_requirements": "Deploy to GitHub Pages. All code must be client-side only. UI language is Indonesian (Bahasa Indonesia).",
+  "key_patterns": "Vanilla JS modules loaded via script tags, Canvas API for rendering, piexifjs for EXIF manipulation, Service Worker for offline, LocalStorage for persistence",
+  "relevant_files": [
+    "index.html",
+    "css/style.css",
+    "js/app.js",
+    "js/canvas.js",
+    "js/exif.js",
+    "js/template.js",
+    "js/utils.js",
+    "lib/piexifjs.js",
+    "manifest.json",
+    "sw.js",
+    "icons/icon-192.png",
+    "icons/icon-512.png"
+  ],
+  "directory_structure": "webapp-timestamp/ - root with index.html, manifest.json, sw.js at top level. css/ for styles, js/ for app modules, lib/ for third-party (piexifjs), icons/ for PWA icons. Sample photo exists at root for testing."
+}

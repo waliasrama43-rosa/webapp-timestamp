@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Alat watermark timestamp untuk foto survey - bekerja offline">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Timestamp Watermark - Alat Foto Survey</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>Timestamp Watermark</h1>
+        <p>Alat Foto Survey - Tambahkan watermark timestamp pada foto</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Left Column: Upload + File List + Preview -->
+        <div class="left-column">
+            <!-- Upload Panel -->
+            <div class="panel">
+                <div class="panel-title">&#128247; Unggah Foto</div>
+                <div class="drop-zone" id="drop-zone">
+                    <div class="drop-zone-icon">&#128193;</div>
+                    <div class="drop-zone-text">
+                        <strong>Klik atau seret foto ke sini</strong><br>
+                        Mendukung JPEG, PNG, WebP (banyak file)
+                    </div>
+                </div>
+                <input type="file" id="file-input" class="hidden" multiple accept="image/jpeg,image/png,image/webp">
+                <div class="file-count" id="file-count">0 file</div>
+                <div class="file-list" id="file-list"></div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-title">&#128065; Pratinjau</div>
+                <div class="preview-container">
+                    <canvas id="preview-canvas" class="preview-canvas" width="640" height="480"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Settings + Export -->
+        <div class="right-column">
+            <!-- Settings Panel -->
+            <div class="panel">
+                <div class="panel-title">&#9881; Pengaturan Watermark</div>
+                <div class="settings-grid">
+                    <!-- Position -->
+                    <div class="form-group">
+                        <label for="setting-position">Posisi Watermark</label>
+                        <select id="setting-position">
+                            <option value="bottom-left">Bawah Kiri</option>
+                            <option value="bottom-right">Bawah Kanan</option>
+                            <option value="bottom-center">Bawah Tengah</option>
+                            <option value="top-left">Atas Kiri</option>
+                            <option value="top-right">Atas Kanan</option>
+                            <option value="top-center">Atas Tengah</option>
+                        </select>
+                    </div>
+
+                    <!-- Date Format -->
+                    <div class="form-group">
+                        <label for="setting-date-format">Format Tanggal</label>
+                        <select id="setting-date-format">
+                            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                            <option value="DD-MM-YYYY">DD-MM-YYYY</option>
+                            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                            <option value="DD MMM YYYY">DD MMM YYYY</option>
+                        </select>
+                    </div>
+
+                    <!-- Font Settings -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="setting-font-size">Ukuran Font</label>
+                            <input type="number" id="setting-font-size" value="14" min="8" max="72">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-font-family">Jenis Font</label>
+                            <select id="setting-font-family">
+                                <option value="Arial">Arial</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Verdana">Verdana</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="monospace">Monospace</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Colors -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="setting-font-color">Warna Teks</label>
+                            <input type="color" id="setting-font-color" value="#FFFFFF">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-bg-color">Warna Latar</label>
+                            <input type="color" id="setting-bg-color" value="#000000">
+                        </div>
+                    </div>
+
+                    <!-- Opacity -->
+                    <div class="form-group">
+                        <label for="setting-bg-opacity">Transparansi Latar: <span id="opacity-value">50%</span></label>
+                        <input type="range" id="setting-bg-opacity" min="0" max="1" step="0.05" value="0.5">
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Content Toggles -->
+                    <div class="form-group">
+                        <label>Tampilkan Informasi</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-date" checked> Tanggal
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-time" checked> Waktu
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-location" checked> Lokasi
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-gps" checked> GPS
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-title" checked> Judul Pekerjaan
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-surveyor" checked> Surveyor
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="show-logo"> Logo
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Text Inputs -->
+                    <div class="form-group">
+                        <label for="input-location">Nama Lokasi</label>
+                        <input type="text" id="input-location" placeholder="Contoh: Kedung Bako">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-gps">Koordinat GPS</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="input-gps" placeholder="-7.1234, 112.5678" style="flex:1;">
+                            <button class="btn btn-outline" id="btn-gps" type="button">Deteksi GPS</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-title">Judul Pekerjaan</label>
+                        <input type="text" id="input-title" placeholder="Contoh: SRT 48 PASURUAN">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-surveyor">Nama Surveyor</label>
+                        <input type="text" id="input-surveyor" placeholder="Contoh: Ahmad Fauzi">
+                    </div>
+
+                    <!-- Logo -->
+                    <div class="form-group">
+                        <label>Logo Perusahaan</label>
+                        <input type="file" id="logo-input" accept="image/*">
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Template Management -->
+                    <div class="template-section">
+                        <div class="panel-title">&#128190; Template</div>
+                        <div class="template-row">
+                            <input type="text" id="template-name" placeholder="Nama template...">
+                            <button class="btn btn-primary" id="btn-template-save" type="button">Simpan</button>
+                        </div>
+                        <div class="template-row">
+                            <select id="template-select">
+                                <option value="">-- Pilih Template --</option>
+                            </select>
+                            <button class="btn btn-outline" id="btn-template-load" type="button">Muat</button>
+                            <button class="btn btn-danger" id="btn-template-delete" type="button">Hapus</button>
+                        </div>
+                        <div class="template-buttons">
+                            <button class="btn btn-outline" id="btn-template-export" type="button">Ekspor Template</button>
+                            <button class="btn btn-outline" id="btn-template-import" type="button">Impor Template</button>
+                        </div>
+                        <input type="file" id="template-import-input" class="hidden" accept=".json">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Panel -->
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-title">&#128229; Ekspor</div>
+                <div class="form-group">
+                    <label for="input-filename-pattern">Pola Nama File</label>
+                    <input type="text" id="input-filename-pattern" value="{original}_watermarked" placeholder="{date}_{location}_{original}">
+                    <small style="color: var(--color-text-muted); font-size: 0.75rem;">
+                        Variabel: {date}, {time}, {location}, {title}, {surveyor}, {original}
+                    </small>
+                </div>
+                <button class="btn btn-export btn-block" id="btn-export" type="button">
+                    &#128229; Ekspor Semua Foto
+                </button>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">0 / 0 (0%)</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="lib/piexifjs.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/template.js"></script>
+    <script src="js/exif.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
