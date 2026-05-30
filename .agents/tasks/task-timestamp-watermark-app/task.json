@@ -1,0 +1,7 @@
+{
+  "task_id": "task-timestamp-watermark-app",
+  "task_description": "Build a complete Timestamp Watermark Web App - a pure client-side PWA for survey teams to add configurable timestamp watermarks to photos with EXIF metadata editing, batch processing, template system, and offline capability. UI in Indonesian.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001"],
+  "blocked_reason": null
+}
